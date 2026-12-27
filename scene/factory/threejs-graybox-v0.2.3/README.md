@@ -7,7 +7,7 @@
 ES Module + importmap，Three.js 0.160.0 与 OrbitControls 已本地化到 `vendor/`，**离线可跑**；需通过本地 HTTP 服务打开：
 
 ```bash
-cd "D:/aiwork/设计虱-AI短视频/项目/从零开始学AI-协作/07-产出/设计虱聊科技/第一期/视频车间/threejs-graybox-v0.2.3"
+cd "专题协作区/07-产出/设计虱聊科技/第一期/视频车间/threejs-graybox-v0.2.3"
 python -m http.server 8080
 # 或 npx serve -l 8080 .
 ```
