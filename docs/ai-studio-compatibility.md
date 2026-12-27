@@ -23,6 +23,14 @@
 3. 若 AI Studio Build 的沙箱限制静态文件目录，建议以仓库根目录作为静态服务根。
 4. WebGL Soft/SwiftShader 环境可运行（已实测），但逐帧录屏推荐使用独立 Chrome + Playwright 保证确定性。
 
+## 实测验证（2026-12-27，仓库副本）
+
+以仓库根目录启动静态服务（`python -m http.server 8769 --bind 127.0.0.1`），Chrome + Playwright 实测：
+
+- `scene/factory/threejs-graybox-v0.2.3/index.html`：`window.__grayboxV2.ready === true`，总时长 20.448s，`setTime(0)` 处于镜头01、`setTime(4.4)` 进入镜头02，场景 8 个顶层组，A 位置随时间轴推进；无页面错误。
+- `preparation/v0.3-character-onboarding/测试/loader_probe.html`：`window.__probe.ok === true`，revision 160、minY 0、height 1、animations `["ProbeTurn"]`、194.4 ms、1 draw call / 12 triangles。
+- 唯一控制台 404 为浏览器自动请求的 `favicon.ico`，不影响运行。
+
 ## 适配方案建议（本阶段不实施）
 
 - 若 AI Studio 强制要求 `package.json`：仅在 `aistudio` 分支新增最小清单（含 `start`/`dev` 静态服务命令），`main` 保持原结构不变。
