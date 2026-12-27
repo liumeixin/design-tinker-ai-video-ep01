@@ -1,0 +1,14 @@
+{
+  "name": "design-tinker-ai-video-ep01",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DesignTinker EP01 video engineering - Three.js factory graybox v0.2.3 baseline + v0.3 character onboarding",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
