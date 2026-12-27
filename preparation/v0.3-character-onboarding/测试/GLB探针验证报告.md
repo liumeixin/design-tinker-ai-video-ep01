@@ -8,7 +8,7 @@
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| `loader_probe.glb` | 1,268 B | glTF 2.0 二进制；1m 高盒，x/z∈[−0.25,0.25]、y∈[0,1]（脚底原点）；含 `ProbeTurn` 旋转动画；由 `D:/aiwork/scripts/_out/make_test_glb.py` 生成 |
+| `loader_probe.glb` | 1,268 B | glTF 2.0 二进制；1m 高盒，x/z∈[−0.25,0.25]、y∈[0,1]（脚底原点）；含 `ProbeTurn` 旋转动画；由 `辅助脚本目录/make_test_glb.py` 生成 |
 | `loader_probe.html` | 1,620 B | importmap 映射 `../vendor/three.module.js` 与 `../vendor/addons/`；加载 GLB、`Box3` 量测、`AnimationMixer` 播放 0.5s 后渲染并暴露 `window.__probe` |
 | `v030_probe.png` | 4,353 B | 渲染结果截图 |
 | `../vendor/three.module.js` | 1,272,972 B | Three.js r160（与 v0.2.3 同版本） |
