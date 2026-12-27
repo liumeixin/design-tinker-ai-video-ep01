@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第一期视频车间 · Three.js 灰模 v0.2</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #1e242b;
+      --panel: rgba(34, 40, 48, 0.86);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #eef2f6;
+      --muted: #aeb8c2;
+      --accent: #d4b25a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+    .wrap {
+      min-height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px; padding: 12px 16px;
+    }
+    .topbar, .controlbar, .foot {
+      width: min(100%, 1280px); display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .title { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+    .title small { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 12px; }
+    .tags { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    .tag {
+      padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,.05);
+    }
+    .tag.accent { color: var(--accent); border-color: rgba(212,178,90,.45); }
+    #stage {
+      position: relative; width: min(100%, 1280px);
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0,0,0,.35); background: #eef1f4;
+    }
+    #viewport { width: 100%; height: 100%; }
+    #viewport canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: absolute; z-index: 2; display: flex; gap: 5px; flex-wrap: wrap;
+    }
+    .hud.views { left: 10px; bottom: 10px; max-width: 66%; }
+    .hud.toggles { right: 10px; top: 10px; justify-content: flex-end; }
+    .hud button, .controlbar button {
+      border: 1px solid var(--line); background: var(--panel); color: var(--text);
+      padding: 5px 9px; border-radius: 6px; font-size: 11px; cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .hud button:hover, .controlbar button:hover { border-color: var(--accent); }
+    .hud button.active, .controlbar button.active { border-color: var(--accent); color: var(--accent); }
+    .shot-badge {
+      position: absolute; z-index: 2; left: 10px; top: 10px;
+      background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      padding: 6px 10px; border-radius: 6px; font-size: 12px; color: var(--text);
+      display: flex; gap: 10px; align-items: center;
+    }
+    .shot-badge .sub { color: var(--muted); font-size: 11px; }
+    details.tune {
+      position: absolute; z-index: 3; left: 10px; top: 44px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: 6px 10px; font-size: 11px; color: var(--muted); max-width: 300px;
+    }
+    details.tune summary { cursor: pointer; color: var(--text); }
+    .tune-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px; margin-top: 6px; }
+    .tune-grid label { display: flex; align-items: center; gap: 4px; }
+    .tune-grid input[type=range] { width: 72px; }
+    .hint {
+      position: absolute; right: 10px; bottom: 10px; z-index: 2;
+      background: var(--panel); border: 1px solid var(--line);
+      padding: 5px 9px; border-radius: 6px; font-size: 11px; color: var(--muted);
+    }
+    .controlbar {
+      background: rgba(34, 40, 48, 0.55); border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .ctrl-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .ctrl-group.sep { border-left: 1px solid var(--line); padding-left: 10px; }
+    .controlbar input[type=range] { accent-color: var(--accent); cursor: pointer; }
+    #speed { width: 72px; }
+    #progress { width: 190px; }
+    #speed-val, #time-label, #node-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .foot { font-size: 11px; color: var(--muted); }
+    body.hud-hidden .wrap { padding: 0; gap: 0; }
+    body.hud-hidden .topbar,
+    body.hud-hidden .controlbar,
+    body.hud-hidden .foot,
+    body.hud-hidden .hud,
+    body.hud-hidden .shot-badge,
+    body.hud-hidden details.tune,
+    body.hud-hidden .hint { display: none !important; }
+    body.hud-hidden #stage {
+      width: 100vw; height: 100vh; aspect-ratio: auto;
+      border: 0; border-radius: 0; box-shadow: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">设计虱聊科技 · 第一期视频车间 <small>Three.js 灰模 v0.2（人物走动与镜头调度测试）</small></div>
+      <div class="tags">
+        <span class="tag accent">16:9</span>
+        <span class="tag" id="camera-name">动画镜头导演</span>
+        <span class="tag" id="status-label">已暂停</span>
+        <span class="tag" id="time-label">00:00.0 / 00:20.4</span>
+      </div>
+    </div>
+
+    <div id="stage">
+      <div id="viewport"></div>
+      <div class="shot-badge">
+        <span id="shot-label">镜头01 · 入口跟拍</span>
+        <span class="sub" id="node-label">P0 车间入口</span>
+      </div>
+      <details class="tune">
+        <summary>机位微调（手动调整摄像机位置与目标点）</summary>
+        <div class="tune-grid">
+          <label>机位X<input id="off-x" type="range" min="-3" max="3" step="0.1" value="0"></label>
+          <label>机位Y<input id="off-y" type="range" min="-1.5" max="2" step="0.1" value="0"></label>
+          <label>机位Z<input id="off-z" type="range" min="-3" max="3" step="0.1" value="0"></label>
+          <label>目标X<input id="toff-x" type="range" min="-2" max="2" step="0.1" value="0"></label>
+          <label>目标Y<input id="toff-y" type="range" min="-1" max="1" step="0.1" value="0"></label>
+          <label>目标Z<input id="toff-z" type="range" min="-2" max="2" step="0.1" value="0"></label>
+        </div>
+        <button id="reset-offset" style="margin-top:6px">复位微调</button>
+      </details>
+      <div class="hud toggles">
+        <button id="toggle-ceiling">天花板：显示</button>
+        <button id="toggle-labels" class="active">区域标签：显示</button>
+        <button id="btn-mode">场景自由观察</button>
+      </div>
+      <div class="hud views">
+        <button data-view="cinematic">电影视角</button>
+        <button data-view="overview">俯瞰总览</button>
+        <button data-view="entrance">入口</button>
+        <button data-view="aisle">主通道</button>
+        <button data-view="line">生产线</button>
+        <button data-view="observation">观察工位</button>
+        <button data-view="analysis">分析工作台</button>
+      </div>
+      <div class="hint">左键旋转 · 滚轮缩放 · 右键平移</div>
+    </div>
+
+    <div class="controlbar">
+      <div class="ctrl-group">
+        <button id="btn-play">播放</button>
+        <button id="btn-restart">重新播放</button>
+      </div>
+      <div class="ctrl-group sep">
+        <button data-shot="1">镜头01 入口跟拍</button>
+        <button data-shot="2">镜头02 生产线侧面</button>
+        <button data-shot="3">镜头03 工位观察</button>
+        <button data-shot="4">镜头04 分析工作台</button>
+        <button id="btn-auto-shot" class="active">自动切镜</button>
+      </div>
+      <div class="ctrl-group sep">
+        <span id="speed-val">1.00×</span>
+        <input id="speed" type="range" min="0.25" max="2.5" step="0.05" value="1">
+        <input id="progress" type="range" min="0" max="1000" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="foot">灰模 v0.2：沿用 v0.1 空间结构，新增两人占位模型、P0–P6 行走路线、四镜头调度与净空校验；不含最终材质、真实人物模型、骨骼动画与物理模拟。</div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
